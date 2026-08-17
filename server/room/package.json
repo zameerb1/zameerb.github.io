@@ -1,0 +1,16 @@
+{
+  "name": "deepwell-room-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Deepwell realtime room server — one Durable Object per room",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250816.0",
+    "typescript": "^5",
+    "wrangler": "^4.0.0"
+  }
+}

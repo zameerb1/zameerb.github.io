@@ -1,0 +1,6 @@
+# Copy to .dev.vars (gitignored) for `pnpm room:dev`.
+SUPABASE_URL=
+SUPABASE_ANON_KEY=
+# Local-only escape hatch: accept "dev:<handle>" tokens with no Supabase.
+# NEVER set this in production.
+DEV_ALLOW_ANON=true
