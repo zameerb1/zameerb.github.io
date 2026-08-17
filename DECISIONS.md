@@ -10,3 +10,9 @@ One line per non-obvious choice, newest last. (M numbers = milestones.)
 - **M0:** App must boot with zero env config (setup guidance instead of crash) so `pnpm build` and CI never depend on secrets.
 - **M0:** Handles are auto-generated (`emailprefix_1234`) by a DB trigger at signup; a "pick your handle" flow is deferred to M7 onboarding.
 - **M0:** Coin formula locked with product owner: 1 coin per completed minute, +10 bonus at ≥50 min, +25 at ≥90 min; abandoned sessions pay 0.
+- **M1:** All session writes go through `security definer` RPCs (start/complete/abandon/get_active); a partial unique index enforces one open session per user; `FOR UPDATE` + idempotent settle means double-complete can never double-pay.
+- **M1:** Completion window = planned end −5s (clock skew) … +15 min (tab sleep/offline grace); later than that settles as abandoned, 0 coins.
+- **M1:** Bonuses stack: a 90-min session pays 90+10+25=125.
+- **M1:** Breaks are client-side only (they pay nothing, so they need no server authority); starting a new session auto-abandons any lingering open one.
+- **M1:** Streak days are UTC dates — simple and consistent; per-user timezones revisited at M7 if it stings.
+- **M1:** Client mirrors economy/streak rules in `src/lib/economy.ts` for optimistic UI + tests; SQL remains the authority.

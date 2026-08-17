@@ -25,6 +25,19 @@ export type ProfileRow = {
   updated_at: string;
 };
 
+export type SessionRow = {
+  id: string;
+  user_id: string;
+  room_id: string | null;
+  started_at: string;
+  planned_seconds: number;
+  ended_at: string | null;
+  completed: boolean;
+  coins_awarded: number;
+  task_label: string;
+  created_at: string;
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -34,9 +47,36 @@ export type Database = {
         Update: Partial<ProfileRow>;
         Relationships: [];
       };
+      sessions: {
+        Row: SessionRow;
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
-    Functions: Record<string, never>;
+    Functions: {
+      coins_for: {
+        Args: { planned_seconds: number };
+        Returns: number;
+      };
+      start_session: {
+        Args: { p_planned_seconds: number; p_task_label?: string };
+        Returns: SessionRow;
+      };
+      complete_session: {
+        Args: { p_session_id: string };
+        Returns: SessionRow;
+      };
+      abandon_session: {
+        Args: { p_session_id: string };
+        Returns: SessionRow;
+      };
+      get_active_session: {
+        Args: Record<string, never>;
+        Returns: Json;
+      };
+    };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;
   };

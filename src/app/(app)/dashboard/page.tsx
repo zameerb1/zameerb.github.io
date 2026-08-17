@@ -1,4 +1,5 @@
 import { Card } from "@/components/ui/card";
+import { TimerCard } from "@/components/timer/timer-card";
 import { getCurrentProfile } from "@/lib/data/profile";
 import { formatDuration } from "@/lib/time";
 
@@ -14,6 +15,10 @@ export default async function DashboardPage() {
     <div>
       <h1 className="font-display text-3xl font-bold">Welcome back, {name}.</h1>
       <p className="mt-1.5 text-cocoa">Your desk is where you left it.</p>
+
+      <div className="mt-8">
+        <TimerCard />
+      </div>
 
       <div className="mt-8 grid gap-5 sm:grid-cols-3">
         <Card>
@@ -47,7 +52,7 @@ export default async function DashboardPage() {
             <h3 className="font-display text-xl font-bold">The Café</h3>
             <p className="mt-1.5 leading-relaxed text-cocoa">
               Warm light, low chatter, room for ten. Opening with the next
-              update — the timer arrives first.
+              update — for now, your timer runs right here.
             </p>
             <span className="mt-4 inline-block rounded-full bg-parchment px-3 py-1 text-xs font-bold tracking-wide text-cocoa uppercase">
               Coming soon
