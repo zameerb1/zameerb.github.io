@@ -6,11 +6,18 @@ import { CAFE_SPECS, PENDANTS } from "./cafe-geometry";
 import { Blobs, Boxes, Cones, Cylinders } from "./instanced";
 import { CAFE, SEATS } from "./palette";
 import { useRoomStore } from "@/lib/room/store";
+import type { AvatarConfig } from "@/lib/room/protocol";
 
 /** Where the local player sits when presence is offline (solo mode). */
 const FALLBACK_SEAT_ID = 4;
 
-export function CafeScene({ handle }: { handle: string }) {
+export function CafeScene({
+  handle,
+  selfConfig = {},
+}: {
+  handle: string;
+  selfConfig?: AvatarConfig;
+}) {
   const occupants = useRoomStore((s) => s.occupants);
   const selfSeatId = useRoomStore((s) => s.selfSeatId);
   const status = useRoomStore((s) => s.status);
@@ -97,6 +104,7 @@ export function CafeScene({ handle }: { handle: string }) {
           handle={handle}
           colorSeed={handle}
           isSelf
+          config={selfConfig}
         />
       ) : null}
 
@@ -111,6 +119,7 @@ export function CafeScene({ handle }: { handle: string }) {
                 handle={o.handle}
                 colorSeed={o.userId}
                 session={o.session}
+                config={o.avatarConfig}
               />
             ))
         : null}

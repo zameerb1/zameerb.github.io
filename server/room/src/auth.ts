@@ -1,6 +1,12 @@
+import {
+  parseAvatarConfig,
+  type AvatarConfig,
+} from "../../../src/lib/room/protocol";
+
 export type VerifiedUser = {
   id: string;
   handle: string;
+  avatarConfig: AvatarConfig;
 };
 
 export type AuthEnv = {
@@ -36,7 +42,7 @@ export async function verifyToken(
       .replace(/[^a-z0-9_]/g, "")
       .slice(0, 20);
     if (handle.length < 3) return null;
-    return { id: `dev-${handle}`, handle };
+    return { id: `dev-${handle}`, handle, avatarConfig: {} };
   }
 
   if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) return null;
@@ -52,7 +58,7 @@ export async function verifyToken(
   if (!user.id) return null;
 
   const profileRes = await fetch(
-    `${env.SUPABASE_URL}/rest/v1/profiles?id=eq.${user.id}&select=handle`,
+    `${env.SUPABASE_URL}/rest/v1/profiles?id=eq.${user.id}&select=handle,avatar_config`,
     {
       headers: {
         apikey: env.SUPABASE_ANON_KEY,
@@ -61,9 +67,16 @@ export async function verifyToken(
     },
   );
   if (!profileRes.ok) return null;
-  const rows = (await profileRes.json()) as Array<{ handle?: string }>;
+  const rows = (await profileRes.json()) as Array<{
+    handle?: string;
+    avatar_config?: unknown;
+  }>;
   const handle = rows[0]?.handle;
   if (!handle) return null;
 
-  return { id: user.id, handle };
+  return {
+    id: user.id,
+    handle,
+    avatarConfig: parseAvatarConfig(rows[0]?.avatar_config),
+  };
 }

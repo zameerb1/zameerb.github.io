@@ -202,3 +202,10 @@ function sendTimerState() {
     );
   }
 }
+
+/** Tell the room your look changed (e.g. bought a hat in another tab). */
+export function sendAvatarConfig(config: import("./protocol").AvatarConfig) {
+  if (socket?.readyState === WebSocket.OPEN) {
+    socket.send(JSON.stringify({ type: "avatar", config }));
+  }
+}

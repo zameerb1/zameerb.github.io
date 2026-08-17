@@ -1,12 +1,18 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { RoomHud } from "./room-hud";
 import { SoundPanel } from "./sound-panel";
 import { MiniModeButton } from "@/components/timer/mini-mode";
-import { useRoomStore, type RoomStatus } from "@/lib/room/store";
+import { parseAvatarConfig, type AvatarConfig } from "@/lib/room/protocol";
+import {
+  sendAvatarConfig,
+  useRoomStore,
+  type RoomStatus,
+} from "@/lib/room/store";
+import { createClient } from "@/lib/supabase/client";
 
 /** The public café room until private rooms arrive in M6. */
 const CAFE_ROOM_ID = "cafe:main";
@@ -21,18 +27,53 @@ const CafeCanvas = dynamic(() => import("./cafe-canvas"), {
   ),
 });
 
-export function RoomShell({ handle }: { handle: string }) {
+export function RoomShell({
+  handle,
+  initialConfig = {},
+}: {
+  handle: string;
+  initialConfig?: AvatarConfig;
+}) {
   const status = useRoomStore((s) => s.status);
   const occupantCount = useRoomStore((s) => s.occupants.length);
+  const [selfConfig, setSelfConfig] = useState<AvatarConfig>(initialConfig);
 
   useEffect(() => {
     useRoomStore.getState().connect(CAFE_ROOM_ID);
     return () => useRoomStore.getState().disconnect();
   }, []);
 
+  // Coming back to this tab? Re-read our look — a purchase may have
+  // happened in the shop tab meanwhile — and tell the room.
+  useEffect(() => {
+    async function refresh() {
+      const supabase = createClient();
+      if (!supabase) return;
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) return;
+      const { data } = await supabase
+        .from("profiles")
+        .select("avatar_config")
+        .eq("id", user.id)
+        .single();
+      if (data) {
+        const config = parseAvatarConfig(data.avatar_config);
+        setSelfConfig(config);
+        sendAvatarConfig(config);
+      }
+    }
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void refresh();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, []);
+
   return (
     <div className="fixed inset-0 overflow-hidden bg-night">
-      <CafeCanvas handle={handle} />
+      <CafeCanvas handle={handle} selfConfig={selfConfig} />
 
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between p-4">
         <Link

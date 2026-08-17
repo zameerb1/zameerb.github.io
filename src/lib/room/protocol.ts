@@ -6,6 +6,30 @@
 
 export const ROOM_CAPACITY = 10;
 
+export const AVATAR_SLOTS = ["hat", "hair", "top", "desk"] as const;
+export type AvatarSlot = (typeof AVATAR_SLOTS)[number];
+export type AvatarConfig = Partial<Record<AvatarSlot, string>>;
+
+/** Sanitize an unknown value (DB json or wire data) into an AvatarConfig. */
+export function parseAvatarConfig(value: unknown): AvatarConfig {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return {};
+  }
+  const config: AvatarConfig = {};
+  for (const slot of AVATAR_SLOTS) {
+    const slug = (value as Record<string, unknown>)[slot];
+    if (
+      typeof slug === "string" &&
+      slug.length >= 3 &&
+      slug.length <= 40 &&
+      /^[a-z0-9_]+$/.test(slug)
+    ) {
+      config[slot] = slug;
+    }
+  }
+  return config;
+}
+
 /** Cosmetic timer info relayed to other players. Coins are never involved:
  * payouts are validated server-side in Supabase, so a forged wire session
  * can only ever fake what bystanders see. */
@@ -24,10 +48,13 @@ export type OccupantInfo = {
   userId: string;
   handle: string;
   session: WireSession | null;
+  avatarConfig: AvatarConfig;
 };
 
 export type ClientMessage =
-  { type: "timer"; session: WireSession | null } | { type: "ping" };
+  | { type: "timer"; session: WireSession | null }
+  | { type: "avatar"; config: AvatarConfig }
+  | { type: "ping" };
 
 export type ServerMessage =
   | { type: "welcome"; seatId: number; roster: OccupantInfo[] }
@@ -74,6 +101,9 @@ export function parseClientMessage(raw: unknown): ClientMessage | null {
     if (isWireSession(msg.session)) {
       return { type: "timer", session: msg.session };
     }
+  }
+  if (msg.type === "avatar") {
+    return { type: "avatar", config: parseAvatarConfig(msg.config) };
   }
   return null;
 }

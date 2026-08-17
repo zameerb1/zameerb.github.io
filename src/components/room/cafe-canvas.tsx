@@ -2,8 +2,15 @@
 
 import { Canvas } from "@react-three/fiber";
 import { CafeScene } from "./scene/cafe-scene";
+import type { AvatarConfig } from "@/lib/room/protocol";
 
-export default function CafeCanvas({ handle }: { handle: string }) {
+export default function CafeCanvas({
+  handle,
+  selfConfig,
+}: {
+  handle: string;
+  selfConfig?: AvatarConfig;
+}) {
   return (
     <Canvas
       shadows
@@ -11,7 +18,7 @@ export default function CafeCanvas({ handle }: { handle: string }) {
       camera={{ position: [4.8, 3.5, 7.2], fov: 42 }}
       className="!absolute inset-0"
     >
-      <CafeScene handle={handle} />
+      <CafeScene handle={handle} selfConfig={selfConfig} />
     </Canvas>
   );
 }

@@ -18,12 +18,28 @@ export default async function AppLayout({
     <div className="flex min-h-dvh flex-col">
       <header className="border-b border-sand/60 bg-linen/80 backdrop-blur-sm">
         <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-6 py-3.5">
-          <Link href="/dashboard" className="flex items-center gap-2.5">
-            <WellMark className="size-8" />
-            <span className="font-display text-xl font-bold tracking-tight">
-              Deepwell
-            </span>
-          </Link>
+          <div className="flex items-center gap-6">
+            <Link href="/dashboard" className="flex items-center gap-2.5">
+              <WellMark className="size-8" />
+              <span className="font-display text-xl font-bold tracking-tight">
+                Deepwell
+              </span>
+            </Link>
+            <nav className="flex items-center gap-1 text-sm font-semibold">
+              <Link
+                href="/dashboard"
+                className="rounded-full px-3 py-1.5 text-cocoa transition-colors hover:bg-parchment hover:text-espresso"
+              >
+                Desk
+              </Link>
+              <Link
+                href="/shop"
+                className="rounded-full px-3 py-1.5 text-cocoa transition-colors hover:bg-parchment hover:text-espresso"
+              >
+                Shop
+              </Link>
+            </nav>
+          </div>
 
           <div className="flex items-center gap-3">
             <span

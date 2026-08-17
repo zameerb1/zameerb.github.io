@@ -6,9 +6,10 @@ import { Html } from "@react-three/drei";
 import type { Group, Mesh } from "three";
 import { CAFE, type Seat } from "./palette";
 import { formatClock } from "@/lib/time";
+import { TOP_COLORS } from "@/lib/cosmetics";
 import { useTaskStore } from "@/lib/tasks/store";
 import { useTimerStore } from "@/lib/timer/store";
-import type { WireSession } from "@/lib/room/protocol";
+import type { AvatarConfig, WireSession } from "@/lib/room/protocol";
 
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
@@ -47,6 +48,8 @@ type AvatarProps = {
   isSelf?: boolean;
   /** Remote players' relayed session (ignored when isSelf). */
   session?: WireSession | null;
+  /** Equipped cosmetics (already sanitized). */
+  config?: AvatarConfig;
 };
 
 /**
@@ -60,6 +63,7 @@ export function Avatar({
   colorSeed,
   isSelf = false,
   session = null,
+  config = {},
 }: AvatarProps) {
   const torso = useRef<Mesh>(null);
   const arms = useRef<Group>(null);
@@ -67,9 +71,11 @@ export function Avatar({
 
   const sitY = seat.bar ? 0.13 : 0;
   const hash = hashString(colorSeed);
-  const sweater = SWEATERS[hash % SWEATERS.length]!;
+  const sweater =
+    (config.top && TOP_COLORS[config.top]) ?? SWEATERS[hash % SWEATERS.length]!;
   const skin = SKINS[Math.floor(hash / 7) % SKINS.length]!;
   const hair = HAIRS[Math.floor(hash / 13) % HAIRS.length]!;
+  const headY = 1.18 + sitY;
   // De-sync the idle motion so a full room doesn't breathe in unison.
   const motionOffset = (hash % 100) / 16;
 
@@ -133,6 +139,12 @@ export function Avatar({
         <meshStandardMaterial color={CAFE.pants} roughness={0.95} />
       </mesh>
 
+      {config.hat ? <Hat slug={config.hat} headY={headY} /> : null}
+      {config.hair ? (
+        <HairExtra slug={config.hair} headY={headY} color={hair} />
+      ) : null}
+      {config.desk ? <DeskItem slug={config.desk} seat={seat} /> : null}
+
       <Html
         position={[0, 1.62 + sitY, 0]}
         center
@@ -143,6 +155,171 @@ export function Avatar({
       </Html>
     </group>
   );
+}
+
+function Hat({ slug, headY }: { slug: string; headY: number }) {
+  if (slug === "hat_beanie_moss") {
+    return (
+      <group>
+        <mesh position={[0, headY + 0.08, 0]} scale={[1.06, 0.72, 1.06]}>
+          <sphereGeometry args={[0.175, 20, 16]} />
+          <meshStandardMaterial color="#6f8a58" roughness={0.95} />
+        </mesh>
+        <mesh position={[0, headY + 0.03, 0]}>
+          <cylinderGeometry args={[0.185, 0.185, 0.05, 20]} />
+          <meshStandardMaterial color="#5c7248" roughness={0.95} />
+        </mesh>
+      </group>
+    );
+  }
+  if (slug === "hat_cap_honey") {
+    return (
+      <group>
+        <mesh position={[0, headY + 0.09, 0]} scale={[1.04, 0.6, 1.04]}>
+          <sphereGeometry args={[0.175, 20, 16]} />
+          <meshStandardMaterial color="#c9903f" roughness={0.95} />
+        </mesh>
+        <mesh position={[0, headY + 0.05, -0.16]} scale={[0.26, 0.02, 0.2]}>
+          <cylinderGeometry args={[1, 1, 1, 16]} />
+          <meshStandardMaterial color="#a86c10" roughness={0.95} />
+        </mesh>
+      </group>
+    );
+  }
+  if (slug === "hat_beret_clay") {
+    return (
+      <group>
+        <mesh position={[0.04, headY + 0.1, 0]} scale={[1.18, 0.42, 1.18]}>
+          <sphereGeometry args={[0.175, 20, 16]} />
+          <meshStandardMaterial color="#b64c31" roughness={0.95} />
+        </mesh>
+        <mesh position={[0.04, headY + 0.18, 0]}>
+          <cylinderGeometry args={[0.012, 0.012, 0.05, 8]} />
+          <meshStandardMaterial color="#8a3a26" roughness={0.95} />
+        </mesh>
+      </group>
+    );
+  }
+  if (slug === "hat_crown") {
+    return (
+      <group position={[0, headY + 0.16, 0]}>
+        <mesh>
+          <cylinderGeometry args={[0.105, 0.115, 0.07, 12]} />
+          <meshStandardMaterial
+            color="#e9a23b"
+            emissive="#e9a23b"
+            emissiveIntensity={0.25}
+            roughness={0.5}
+            metalness={0.4}
+          />
+        </mesh>
+        {[0, 1, 2, 3].map((i) => (
+          <mesh
+            key={i}
+            position={[
+              Math.cos((i / 4) * Math.PI * 2) * 0.09,
+              0.06,
+              Math.sin((i / 4) * Math.PI * 2) * 0.09,
+            ]}
+          >
+            <coneGeometry args={[0.02, 0.05, 6]} />
+            <meshStandardMaterial
+              color="#e9a23b"
+              emissive="#e9a23b"
+              emissiveIntensity={0.25}
+              roughness={0.5}
+              metalness={0.4}
+            />
+          </mesh>
+        ))}
+      </group>
+    );
+  }
+  return null;
+}
+
+function HairExtra({
+  slug,
+  headY,
+  color,
+}: {
+  slug: string;
+  headY: number;
+  color: string;
+}) {
+  if (slug === "hair_bun") {
+    return (
+      <mesh position={[0, headY + 0.19, 0.05]}>
+        <sphereGeometry args={[0.07, 12, 10]} />
+        <meshStandardMaterial color={color} roughness={0.95} />
+      </mesh>
+    );
+  }
+  if (slug === "hair_long") {
+    return (
+      <mesh position={[0, headY - 0.06, 0.13]} scale={[1, 1.4, 0.55]}>
+        <sphereGeometry args={[0.14, 14, 12]} />
+        <meshStandardMaterial color={color} roughness={0.95} />
+      </mesh>
+    );
+  }
+  if (slug === "hair_curls") {
+    return (
+      <group>
+        {[-0.09, 0, 0.09].map((x) => (
+          <mesh key={x} position={[x, headY + 0.13, 0.02]}>
+            <sphereGeometry args={[0.075, 10, 8]} />
+            <meshStandardMaterial color={color} roughness={0.95} />
+          </mesh>
+        ))}
+      </group>
+    );
+  }
+  return null;
+}
+
+function DeskItem({ slug, seat }: { slug: string; seat: Seat }) {
+  // Desk surface height differs between desks and the window bar.
+  const y = seat.bar ? 1.02 : 0.77;
+  const z = seat.bar ? -0.42 : -0.62;
+
+  if (slug === "desk_mug_moss") {
+    return (
+      <mesh position={[-0.18, y + 0.05, z]}>
+        <cylinderGeometry args={[0.05, 0.05, 0.1, 12]} />
+        <meshStandardMaterial color="#6f8a58" roughness={0.9} />
+      </mesh>
+    );
+  }
+  if (slug === "desk_mug_gold") {
+    return (
+      <mesh position={[-0.18, y + 0.05, z]}>
+        <cylinderGeometry args={[0.05, 0.05, 0.1, 12]} />
+        <meshStandardMaterial
+          color="#e9a23b"
+          emissive="#e9a23b"
+          emissiveIntensity={0.3}
+          roughness={0.4}
+          metalness={0.5}
+        />
+      </mesh>
+    );
+  }
+  if (slug === "desk_succulent") {
+    return (
+      <group position={[-0.2, y, z]}>
+        <mesh position={[0, 0.03, 0]}>
+          <cylinderGeometry args={[0.045, 0.038, 0.06, 10]} />
+          <meshStandardMaterial color="#a85f41" roughness={0.95} />
+        </mesh>
+        <mesh position={[0, 0.09, 0]}>
+          <icosahedronGeometry args={[0.045, 0]} />
+          <meshStandardMaterial color="#6f8a58" roughness={0.95} />
+        </mesh>
+      </group>
+    );
+  }
+  return null;
 }
 
 function NameplateContent({

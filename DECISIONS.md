@@ -31,3 +31,7 @@ One line per non-obvious choice, newest last. (M numbers = milestones.)
 - **M4:** Audio opt-in does not persist across visits (only the mix does) — autoplay policies require a gesture anyway, and surprise sound is hostile.
 - **M4:** Tasks are a plain RLS table (no definer RPCs) because they carry no economy; checklist counts ride the presence wire as cosmetic `tasksDone/tasksTotal`.
 - **M4:** Mini mode = Document PiP window (React portal) where supported, with an always-on tab-title + drawn-favicon countdown as the universal fallback.
+- **M5:** Coins are spent in exactly one place: `purchase_cosmetic()` (definer, row-locked, idempotent under double-click); a DB trigger rejects equipping unowned items, so `avatar_config` stays honest even against hostile clients.
+- **M5:** Cosmetics are procedural mesh variants keyed by slug (no assets); the shop previews them as a 2D SVG bean — cheaper than a 3D viewport and cuter.
+- **M5:** Cross-tab look updates: the room tab refetches `avatar_config` on visibilitychange and rebroadcasts it over the wire; relayed looks are cosmetic-trust like timers (DB remains authoritative).
+- **M5:** Catalog is seeded in the migration and mirrored in `cosmetics-catalog.ts` for the dev harness; prices at purchase always come from the DB.

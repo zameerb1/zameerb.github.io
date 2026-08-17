@@ -3,6 +3,7 @@ import {
   assignSeat,
   parseClientMessage,
   ROOM_CAPACITY,
+  type AvatarConfig,
   type OccupantInfo,
   type ServerMessage,
   type WireSession,
@@ -21,6 +22,7 @@ type Attachment = {
   /** ms epoch of the last message from this socket (ghost sweep). */
   lastSeen: number;
   session: WireSession | null;
+  avatarConfig: AvatarConfig;
 };
 
 const GHOST_TIMEOUT_MS = 90_000;
@@ -69,6 +71,7 @@ export class RoomDO extends DurableObject<Env> {
       seatId,
       lastSeen: Date.now(),
       session: null,
+      avatarConfig: user.avatarConfig,
     };
     server.serializeAttachment(attachment);
 
@@ -103,6 +106,13 @@ export class RoomDO extends DurableObject<Env> {
 
     if (msg?.type === "timer") {
       attachment.session = msg.session;
+      ws.serializeAttachment(attachment);
+      this.broadcastRoster();
+      return;
+    }
+
+    if (msg?.type === "avatar") {
+      attachment.avatarConfig = msg.config;
       ws.serializeAttachment(attachment);
       this.broadcastRoster();
       return;
@@ -171,6 +181,7 @@ export class RoomDO extends DurableObject<Env> {
         userId: a.userId,
         handle: a.handle,
         session: a.session,
+        avatarConfig: a.avatarConfig ?? {},
       }))
       .sort((a, b) => a.seatId - b.seatId);
   }

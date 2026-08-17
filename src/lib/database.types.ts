@@ -48,6 +48,22 @@ export type TaskRow = {
   created_at: string;
 };
 
+export type CosmeticRow = {
+  id: string;
+  slot: "hat" | "hair" | "top" | "desk";
+  name: string;
+  price_coins: number;
+  rarity: "common" | "nice" | "rare";
+  mesh_key: string;
+  sort: number;
+};
+
+export type UnlockRow = {
+  user_id: string;
+  cosmetic_id: string;
+  acquired_at: string;
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -68,6 +84,18 @@ export type Database = {
         Insert: Pick<TaskRow, "session_id" | "user_id" | "label"> &
           Partial<Pick<TaskRow, "done" | "position">>;
         Update: Partial<Pick<TaskRow, "label" | "done" | "position">>;
+        Relationships: [];
+      };
+      cosmetics: {
+        Row: CosmeticRow;
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      unlocks: {
+        Row: UnlockRow;
+        Insert: never;
+        Update: never;
         Relationships: [];
       };
     };
@@ -92,6 +120,10 @@ export type Database = {
       get_active_session: {
         Args: Record<string, never>;
         Returns: Json;
+      };
+      purchase_cosmetic: {
+        Args: { p_cosmetic_id: string };
+        Returns: ProfileRow;
       };
     };
     Enums: Record<string, never>;
