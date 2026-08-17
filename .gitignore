@@ -1,7 +1,7 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
 # dependencies
-/node_modules
+node_modules/
 /.pnp
 .pnp.*
 .yarn/*
@@ -33,6 +33,10 @@ yarn-error.log*
 # env files — .env.example is the only one that belongs in the repo
 .env*
 !.env.example
+.dev.vars
+
+# wrangler
+.wrangler/
 
 # playwright
 /playwright-report/

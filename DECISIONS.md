@@ -21,3 +21,9 @@ One line per non-obvious choice, newest last. (M numbers = milestones.)
 - **M2:** Avatars are procedural beans with code-driven breath/typing bob — no skeletal animation system, per the brief; disabled under `prefers-reduced-motion`.
 - **M2:** Nameplates are drei `<Html>` DOM chips (crisp text, reuses design tokens) — fine at ≤20 players per room.
 - **M2:** Room routes live outside the `(app)` chrome (full-bleed canvas); 3D bundle loads via `next/dynamic` `ssr:false` only on `/room/*`.
+- **M3:** Room server auth asks Supabase itself (`/auth/v1/user` + PostgREST with the user's own token) instead of verifying JWTs locally — one round-trip per join, immune to signing-key drift, RLS stays authoritative.
+- **M3:** Broadcasts are event-driven (join/leave/timer change), not 4Hz streaming — seats ARE positions, and remote countdowns tick locally from `startedAt`, so idle rooms cost nothing (hibernation) and never desync.
+- **M3:** Relayed timer state is cosmetic by design; a hostile client can only fake what bystanders see — coins are still settled exclusively by Supabase RPCs.
+- **M3:** Ghost cleanup = client pings every 20s updating `lastSeen` + a 60s DO alarm closing sockets silent >90s; a second tab closes and replaces the first (one presence per player).
+- **M3:** `DEV_ALLOW_ANON` lets `dev:<handle>` tokens join in local dev so multiplayer is testable with zero Supabase config; the flag is never set in production.
+- **M3:** One public café room (`cafe:main`, capacity 10) with a friendly "room full" state; sharding + private rooms arrive in M6 with the rooms table.

@@ -5,11 +5,18 @@ import { Avatar } from "./avatar";
 import { CAFE_SPECS, PENDANTS } from "./cafe-geometry";
 import { Blobs, Boxes, Cones, Cylinders } from "./instanced";
 import { CAFE, SEATS } from "./palette";
+import { useRoomStore } from "@/lib/room/store";
 
-/** The seat the local player takes until M3's server assigns seats. */
-const SELF_SEAT = SEATS[4]!;
+/** Where the local player sits when presence is offline (solo mode). */
+const FALLBACK_SEAT_ID = 4;
 
 export function CafeScene({ handle }: { handle: string }) {
+  const occupants = useRoomStore((s) => s.occupants);
+  const selfSeatId = useRoomStore((s) => s.selfSeatId);
+  const status = useRoomStore((s) => s.status);
+
+  const online = status === "connected";
+  const mySeatId = online ? selfSeatId : FALLBACK_SEAT_ID;
   return (
     <>
       <color attach="background" args={[CAFE.dusk]} />
@@ -83,7 +90,30 @@ export function CafeScene({ handle }: { handle: string }) {
       <Cones items={CAFE_SPECS.cones} />
       <Blobs items={CAFE_SPECS.blobs} />
 
-      <Avatar seat={SELF_SEAT} handle={handle} isSelf />
+      {/* the local player (server-assigned seat when presence is online) */}
+      {mySeatId !== null && SEATS[mySeatId] ? (
+        <Avatar
+          seat={SEATS[mySeatId]!}
+          handle={handle}
+          colorSeed={handle}
+          isSelf
+        />
+      ) : null}
+
+      {/* everyone else in the room */}
+      {online
+        ? occupants
+            .filter((o) => o.seatId !== selfSeatId && SEATS[o.seatId])
+            .map((o) => (
+              <Avatar
+                key={o.userId}
+                seat={SEATS[o.seatId]!}
+                handle={o.handle}
+                colorSeed={o.userId}
+                session={o.session}
+              />
+            ))
+        : null}
 
       {/* gentle warm fill so the front of the room never goes muddy */}
       <pointLight

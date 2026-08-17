@@ -17,6 +17,7 @@ const eslintConfig = defineConfig([
     // Project ignores:
     "playwright-report/**",
     "test-results/**",
+    "**/.wrangler/**",
   ]),
 ]);
 

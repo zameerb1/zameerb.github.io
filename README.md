@@ -32,7 +32,37 @@ cp .env.example .env.local
    credentials from Google Cloud Console. Magic-link email works without
    this.
 
-### 2. Run it
+### 2. Realtime room server (multiplayer presence)
+
+The café's presence runs on a Cloudflare Worker with one Durable Object
+per room (`server/room/`). Two ways to run it:
+
+**Local dev (no Cloudflare account needed):**
+
+```bash
+cp server/room/.dev.vars.example server/room/.dev.vars   # fill in Supabase vars
+pnpm room:dev                                            # ws://127.0.0.1:8787
+```
+
+Set `NEXT_PUBLIC_ROOM_SERVER_URL=ws://127.0.0.1:8787` in `.env.local`.
+With no Supabase configured, `.dev.vars`'s `DEV_ALLOW_ANON=true` lets dev
+tabs join as guests so you can test multiplayer immediately.
+
+**Deploy (free Workers plan is enough):**
+
+```bash
+cd server/room
+pnpm wrangler login
+pnpm wrangler secret put SUPABASE_URL
+pnpm wrangler secret put SUPABASE_ANON_KEY
+pnpm deploy
+```
+
+Then set `NEXT_PUBLIC_ROOM_SERVER_URL=wss://<your-worker>.workers.dev` in
+the web app's environment. If the variable is unset, rooms still work in
+solo mode (no presence).
+
+### 3. Run it
 
 ```bash
 pnpm dev
