@@ -40,3 +40,9 @@ One line per non-obvious choice, newest last. (M numbers = milestones.)
 - **M6:** Friends' "online" = has an open session ("focusing now"), read in `friends_overview()` — no global presence infrastructure needed.
 - **M6:** Scenes are now environment-agnostic: a room = `RoomEnvironment` data (geometry pools + seats + lighting). The library shipped as pure data with zero new scene code.
 - **M6:** Stats use one moss sequential ramp (lightness-monotonic, validated) with hover tooltips and a session table as the low-contrast relief; no legend on single-series charts per the dataviz method.
+- **M7:** Error reporting is a self-hosted beacon → `/api/client-errors` → server logs (Vercel captures them) instead of the Sentry SDK — zero bundle weight, no account needed; a real DSN can replace the endpoint later.
+- **M7:** Rate limits: friend requests capped in SQL (≤20 open, ≤10/hour); room joins capped in the DO (10/min per user, in-memory — resets on hibernation by design).
+- **M7:** Phones get a 2D room (bean cards + live timers, same presence wire) — per the brief, we don't fight for 3D on small screens.
+- **M7:** Onboarding is a 3-screen dismissible tour keyed to localStorage — no schema flag, shows once per browser.
+- **M7:** OG image is a pre-rendered PNG committed to `public/` (drawn from the design system) — no runtime image generation dependency.
+- **M7:** Lighthouse (landing, prod build, software rendering): perf 91 / a11y 95 / best-practices 100 / SEO 100.

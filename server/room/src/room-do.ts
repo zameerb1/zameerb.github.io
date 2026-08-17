@@ -34,6 +34,10 @@ const SWEEP_INTERVAL_MS = 60_000;
  * state lives in socket attachments and is rebuilt on wake.
  */
 export class RoomDO extends DurableObject<Env> {
+  /** Join attempts per user in the last minute (resets on hibernation —
+   * fine, it only needs to blunt bursts). */
+  private joinAttempts = new Map<string, number[]>();
+
   override async fetch(request: Request): Promise<Response> {
     if (request.headers.get("Upgrade") !== "websocket") {
       return new Response("expected websocket", { status: 426 });
@@ -58,6 +62,17 @@ export class RoomDO extends DurableObject<Env> {
         return new Response("no such room", { status: 404 });
       }
     }
+
+    // Join rate limit: reconnect storms are fine, hammering is not.
+    const now = Date.now();
+    const attempts = (this.joinAttempts.get(user.id) ?? []).filter(
+      (t) => now - t < 60_000,
+    );
+    if (attempts.length >= 10) {
+      return new Response("too many join attempts", { status: 429 });
+    }
+    attempts.push(now);
+    this.joinAttempts.set(user.id, attempts);
 
     // One presence per player: a second tab replaces the first.
     for (const ws of this.ctx.getWebSockets(user.id)) {

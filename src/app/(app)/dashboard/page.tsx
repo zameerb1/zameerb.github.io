@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { TimerCard } from "@/components/timer/timer-card";
+import { WelcomeTour } from "@/components/onboarding/welcome-tour";
 import { getCurrentProfile } from "@/lib/data/profile";
 import { formatDuration } from "@/lib/time";
 
@@ -14,6 +15,7 @@ export default async function DashboardPage() {
 
   return (
     <div>
+      <WelcomeTour />
       <h1 className="font-display text-3xl font-bold">Welcome back, {name}.</h1>
       <p className="mt-1.5 text-cocoa">Your desk is where you left it.</p>
 

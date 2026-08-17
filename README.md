@@ -85,10 +85,33 @@ app still boots and shows setup guidance instead of crashing.
 | `pnpm format`       | Prettier write                 |
 | `pnpm format:check` | Prettier check (CI)            |
 
+## Deploying
+
+**Web app → Vercel.** Import the repo, framework = Next.js, and set the
+environment variables from `.env.example` (`NEXT_PUBLIC_SUPABASE_URL`,
+`NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`,
+`NEXT_PUBLIC_ROOM_SERVER_URL`, `NEXT_PUBLIC_SITE_URL`). Add the deployed
+URL to Supabase **Auth → URL Configuration** (site URL + redirect URLs).
+
+**Room server → Cloudflare Workers** (free plan, includes Durable
+Objects): see the room-server section above. After `pnpm deploy`, point
+`NEXT_PUBLIC_ROOM_SERVER_URL` at `wss://<worker>.workers.dev` and
+redeploy the web app.
+
+## Demo data
+
+`supabase/seed.sql` fills a **dev** database with three demo players, a
+week of sessions, friendships, and a hat. Local stack: `supabase db
+reset` runs it automatically. Never run it in production.
+
 ## Project notes
 
 - [`DECISIONS.md`](DECISIONS.md) — one line per non-obvious choice.
-- [`ASSETS.md`](ASSETS.md) — provenance + license for every 3D/audio asset.
+- [`ASSETS.md`](ASSETS.md) — provenance + license for every 3D/audio
+  asset (everything is original/procedural — no downloads).
 - Timers are **server-authoritative**: the client asks to start a session;
   only the server decides completion and coin payout. See
   `supabase/migrations/` for the rules encoded in the database.
+- Dev harnesses (no account needed, 404 in production): `/dev/timer`,
+  `/dev/room` (`?kind=library`, cosmetic query params), `/dev/shop`,
+  `/dev/stats`.

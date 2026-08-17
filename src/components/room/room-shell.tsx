@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import { Room2D } from "./room-2d";
 import { RoomHud } from "./room-hud";
 import { SoundPanel } from "./sound-panel";
 import { MiniModeButton } from "@/components/timer/mini-mode";
@@ -14,6 +15,20 @@ import {
 } from "@/lib/room/store";
 import { createClient } from "@/lib/supabase/client";
 import type { RoomKind } from "./scene/environment";
+
+const SMALL_SCREEN_QUERY = "(max-width: 640px)";
+
+function useIsSmallScreen() {
+  return useSyncExternalStore(
+    (onChange) => {
+      const mq = window.matchMedia(SMALL_SCREEN_QUERY);
+      mq.addEventListener("change", onChange);
+      return () => mq.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia(SMALL_SCREEN_QUERY).matches,
+    () => false,
+  );
+}
 
 // The 3D bundle only loads on room routes, and only in the browser.
 const RoomCanvas = dynamic(() => import("./room-canvas"), {
@@ -45,6 +60,7 @@ export function RoomShell({
   const status = useRoomStore((s) => s.status);
   const occupantCount = useRoomStore((s) => s.occupants.length);
   const [selfConfig, setSelfConfig] = useState<AvatarConfig>(initialConfig);
+  const isSmallScreen = useIsSmallScreen();
 
   useEffect(() => {
     useRoomStore.getState().connect(roomId);
@@ -81,7 +97,11 @@ export function RoomShell({
 
   return (
     <div className="fixed inset-0 overflow-hidden bg-night">
-      <RoomCanvas kind={kind} handle={handle} selfConfig={selfConfig} />
+      {isSmallScreen ? (
+        <Room2D handle={handle} selfConfig={selfConfig} />
+      ) : (
+        <RoomCanvas kind={kind} handle={handle} selfConfig={selfConfig} />
+      )}
 
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between p-4">
         <Link
@@ -91,11 +111,13 @@ export function RoomShell({
           ← Leave
         </Link>
         <div className="pointer-events-auto flex items-center gap-2">
-          <MiniModeButton />
+          <span className="hidden sm:block">
+            <MiniModeButton />
+          </span>
           <SoundPanel />
           <PresenceChip status={status} count={occupantCount} />
           {showInvite ? <InviteButton /> : null}
-          <span className="rounded-full border border-night-line bg-night/85 px-4 py-2 text-sm font-semibold text-linen/85 backdrop-blur-sm">
+          <span className="hidden rounded-full border border-night-line bg-night/85 px-4 py-2 text-sm font-semibold text-linen/85 backdrop-blur-sm sm:block">
             {title}
           </span>
         </div>
