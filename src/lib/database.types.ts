@@ -38,6 +38,16 @@ export type SessionRow = {
   created_at: string;
 };
 
+export type TaskRow = {
+  id: string;
+  session_id: string;
+  user_id: string;
+  label: string;
+  done: boolean;
+  position: number;
+  created_at: string;
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -51,6 +61,13 @@ export type Database = {
         Row: SessionRow;
         Insert: never;
         Update: never;
+        Relationships: [];
+      };
+      tasks: {
+        Row: TaskRow;
+        Insert: Pick<TaskRow, "session_id" | "user_id" | "label"> &
+          Partial<Pick<TaskRow, "done" | "position">>;
+        Update: Partial<Pick<TaskRow, "label" | "done" | "position">>;
         Relationships: [];
       };
     };

@@ -4,6 +4,8 @@ import { useEffect } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { RoomHud } from "./room-hud";
+import { SoundPanel } from "./sound-panel";
+import { MiniModeButton } from "@/components/timer/mini-mode";
 import { useRoomStore, type RoomStatus } from "@/lib/room/store";
 
 /** The public café room until private rooms arrive in M6. */
@@ -39,7 +41,9 @@ export function RoomShell({ handle }: { handle: string }) {
         >
           ← Leave the café
         </Link>
-        <div className="flex items-center gap-2">
+        <div className="pointer-events-auto flex items-center gap-2">
+          <MiniModeButton />
+          <SoundPanel />
           <PresenceChip status={status} count={occupantCount} />
           <span className="rounded-full border border-night-line bg-night/85 px-4 py-2 text-sm font-semibold text-linen/85 backdrop-blur-sm">
             The Café

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useTimerStore } from "./store";
+import { acquireTitleTimer } from "./title-timer";
 
 /**
  * Drives the timer wherever it's shown: hydrates from the server on mount,
@@ -12,6 +13,7 @@ export function useTimerLifecycle() {
   const [, setNow] = useState(0);
 
   useEffect(() => {
+    const releaseTitle = acquireTitleTimer();
     void useTimerStore.getState().hydrate();
     const interval = setInterval(() => {
       useTimerStore.getState().tick();
@@ -26,6 +28,7 @@ export function useTimerLifecycle() {
     document.addEventListener("visibilitychange", rehydrate);
     window.addEventListener("online", rehydrate);
     return () => {
+      releaseTitle();
       clearInterval(interval);
       document.removeEventListener("visibilitychange", rehydrate);
       window.removeEventListener("online", rehydrate);

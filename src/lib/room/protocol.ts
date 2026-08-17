@@ -14,6 +14,9 @@ export type WireSession = {
   startedAt: string;
   plannedSeconds: number;
   taskLabel: string;
+  /** Checklist progress shown on the nameplate (optional). */
+  tasksDone?: number;
+  tasksTotal?: number;
 };
 
 export type OccupantInfo = {
@@ -35,7 +38,16 @@ export type ServerMessage =
 export function isWireSession(value: unknown): value is WireSession {
   if (typeof value !== "object" || value === null) return false;
   const v = value as Record<string, unknown>;
+  const countsValid = (["tasksDone", "tasksTotal"] as const).every(
+    (key) =>
+      v[key] === undefined ||
+      (typeof v[key] === "number" &&
+        Number.isInteger(v[key]) &&
+        v[key] >= 0 &&
+        v[key] <= 100),
+  );
   return (
+    countsValid &&
     typeof v.startedAt === "string" &&
     !Number.isNaN(Date.parse(v.startedAt)) &&
     typeof v.plannedSeconds === "number" &&

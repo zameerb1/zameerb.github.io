@@ -2,6 +2,7 @@
 
 import { create } from "zustand";
 import { createClient } from "@/lib/supabase/client";
+import { useTaskStore } from "@/lib/tasks/store";
 import { useTimerStore } from "@/lib/timer/store";
 import type { OccupantInfo, ServerMessage, WireSession } from "./protocol";
 
@@ -38,10 +39,13 @@ function wireSessionFromTimer(): WireSession | null {
   if (!t.session || (t.phase !== "running" && t.phase !== "completing")) {
     return null;
   }
+  const tasks = useTaskStore.getState().items;
   return {
     startedAt: new Date(t.session.startedAtMs).toISOString(),
     plannedSeconds: t.session.plannedSeconds,
     taskLabel: t.session.taskLabel,
+    tasksDone: tasks.filter((task) => task.done).length,
+    tasksTotal: tasks.length,
   };
 }
 
@@ -143,13 +147,20 @@ async function open(
         occupants: msg.roster,
       });
       sendTimerState();
-      // Rebroadcast whenever the local timer changes.
+      // Rebroadcast whenever the local timer or checklist changes.
       unsubscribeTimer?.();
-      unsubscribeTimer = useTimerStore.subscribe((state, prev) => {
+      const unsubTimer = useTimerStore.subscribe((state, prev) => {
         if (state.phase !== prev.phase || state.session !== prev.session) {
           sendTimerState();
         }
       });
+      const unsubTasks = useTaskStore.subscribe((state, prev) => {
+        if (state.items !== prev.items) sendTimerState();
+      });
+      unsubscribeTimer = () => {
+        unsubTimer();
+        unsubTasks();
+      };
       if (pingTimer) clearInterval(pingTimer);
       pingTimer = setInterval(() => {
         if (ws.readyState === WebSocket.OPEN) {

@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { WellMark } from "@/components/well-mark";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { MiniModeButton } from "@/components/timer/mini-mode";
+import { TaskChecklist } from "@/components/timer/task-checklist";
 import { DURATION_PRESETS_MINUTES } from "@/lib/economy";
 import { useTimerStore } from "@/lib/timer/store";
 import { useTimerLifecycle } from "@/lib/timer/use-timer-lifecycle";
@@ -226,14 +228,21 @@ function RunningView() {
           </Button>
         </div>
       ) : (
-        <button
-          type="button"
-          onClick={() => setConfirmingGiveUp(true)}
-          className="mt-6 cursor-pointer text-sm font-semibold text-linen/45 underline-offset-2 hover:text-linen/80 hover:underline"
-        >
-          Give up
-        </button>
+        <div className="mt-6 flex items-center gap-4">
+          <MiniModeButton />
+          <button
+            type="button"
+            onClick={() => setConfirmingGiveUp(true)}
+            className="cursor-pointer text-sm font-semibold text-linen/45 underline-offset-2 hover:text-linen/80 hover:underline"
+          >
+            Give up
+          </button>
+        </div>
       )}
+
+      <div className="mt-7 w-full max-w-sm border-t border-night-line pt-5">
+        <TaskChecklist />
+      </div>
     </div>
   );
 }

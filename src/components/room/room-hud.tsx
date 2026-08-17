@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { TaskChecklist } from "@/components/timer/task-checklist";
 import { DURATION_PRESETS_MINUTES } from "@/lib/economy";
+import { useTaskStore } from "@/lib/tasks/store";
 import { useTimerStore } from "@/lib/timer/store";
 import { useTimerLifecycle } from "@/lib/timer/use-timer-lifecycle";
 import { formatClock } from "@/lib/time";
@@ -111,13 +113,21 @@ function HudStartForm() {
 function HudRunning() {
   const store = useTimerStore();
   const [confirming, setConfirming] = useState(false);
+  const [tasksOpen, setTasksOpen] = useState(false);
+  const tasks = useTaskStore((s) => s.items);
   const session = store.session;
   if (!session) return null;
 
   const remaining = Math.max(0, store.remainingSeconds());
+  const done = tasks.filter((t) => t.done).length;
 
   return (
-    <div className="flex items-center gap-4">
+    <div className="relative flex items-center gap-4">
+      {tasksOpen ? (
+        <div className="absolute bottom-full left-1/2 mb-3 w-72 -translate-x-1/2 rounded-(--radius-card) border border-night-line bg-night/95 p-4 shadow-lift">
+          <TaskChecklist />
+        </div>
+      ) : null}
       <span className="size-2.5 animate-pulse rounded-full bg-moss motion-reduce:animate-none" />
       <span className="font-mono text-2xl font-medium text-lamplight tabular-nums">
         {formatClock(remaining)}
@@ -127,6 +137,19 @@ function HudRunning() {
           {session.taskLabel}
         </span>
       ) : null}
+      <button
+        type="button"
+        onClick={() => setTasksOpen((o) => !o)}
+        aria-expanded={tasksOpen}
+        className={cn(
+          "cursor-pointer rounded-full border-2 px-3 py-1 text-xs font-semibold transition-colors",
+          tasksOpen
+            ? "border-honey text-honey"
+            : "border-night-line text-linen/60 hover:text-linen",
+        )}
+      >
+        Tasks {tasks.length > 0 ? `${done}/${tasks.length}` : "+"}
+      </button>
       {store.phase === "completing" ? (
         <span className="text-sm font-semibold text-moss">Settling up…</span>
       ) : confirming ? (

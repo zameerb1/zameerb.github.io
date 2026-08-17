@@ -6,6 +6,7 @@ import { Html } from "@react-three/drei";
 import type { Group, Mesh } from "three";
 import { CAFE, type Seat } from "./palette";
 import { formatClock } from "@/lib/time";
+import { useTaskStore } from "@/lib/tasks/store";
 import { useTimerStore } from "@/lib/timer/store";
 import type { WireSession } from "@/lib/room/protocol";
 
@@ -167,16 +168,23 @@ function NameplateContent({
   }, [hasClock]);
 
   const store = useTimerStore.getState();
+  const selfTasks = useTaskStore((s) => s.items);
   let remaining = 0;
   let taskLabel = "";
+  let tasksDone = 0;
+  let tasksTotal = 0;
 
   if (selfRunning && store.session) {
     remaining = Math.max(0, store.remainingSeconds());
     taskLabel = store.session.taskLabel;
+    tasksDone = selfTasks.filter((t) => t.done).length;
+    tasksTotal = selfTasks.length;
   } else if (!isSelf && session) {
     const endMs = Date.parse(session.startedAt) + session.plannedSeconds * 1000;
     remaining = Math.max(0, (endMs - store.serverNowMs()) / 1000);
     taskLabel = session.taskLabel;
+    tasksDone = session.tasksDone ?? 0;
+    tasksTotal = session.tasksTotal ?? 0;
   }
 
   return (
@@ -189,9 +197,14 @@ function NameplateContent({
           </span>
         ) : null}
       </div>
-      {taskLabel ? (
-        <div className="max-w-40 truncate rounded-full bg-night/60 px-2.5 py-0.5 text-[10px] text-linen/75">
-          {taskLabel}
+      {taskLabel || tasksTotal > 0 ? (
+        <div className="flex max-w-44 items-center gap-1.5 rounded-full bg-night/60 px-2.5 py-0.5 text-[10px] text-linen/75">
+          {taskLabel ? <span className="truncate">{taskLabel}</span> : null}
+          {tasksTotal > 0 ? (
+            <span className="shrink-0 font-semibold text-moss">
+              {tasksDone}/{tasksTotal}
+            </span>
+          ) : null}
         </div>
       ) : null}
     </div>

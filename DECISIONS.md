@@ -27,3 +27,7 @@ One line per non-obvious choice, newest last. (M numbers = milestones.)
 - **M3:** Ghost cleanup = client pings every 20s updating `lastSeen` + a 60s DO alarm closing sockets silent >90s; a second tab closes and replaces the first (one presence per player).
 - **M3:** `DEV_ALLOW_ANON` lets `dev:<handle>` tokens join in local dev so multiplayer is testable with zero Supabase config; the flag is never set in production.
 - **M3:** One public café room (`cafe:main`, capacity 10) with a friendly "room full" state; sharding + private rooms arrive in M6 with the rooms table.
+- **M4:** Ambience is synthesized live in Web Audio (noise shaping + generative chord pad + scheduled crackles) instead of looping files — seamless by construction, zero assets, tiny bundle; noise buffers additionally bake an equal-power crossfade into the loop point.
+- **M4:** Audio opt-in does not persist across visits (only the mix does) — autoplay policies require a gesture anyway, and surprise sound is hostile.
+- **M4:** Tasks are a plain RLS table (no definer RPCs) because they carry no economy; checklist counts ride the presence wire as cosmetic `tasksDone/tasksTotal`.
+- **M4:** Mini mode = Document PiP window (React portal) where supported, with an always-on tab-title + drawn-favicon countdown as the universal fallback.
