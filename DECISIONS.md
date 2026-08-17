@@ -16,3 +16,8 @@ One line per non-obvious choice, newest last. (M numbers = milestones.)
 - **M1:** Breaks are client-side only (they pay nothing, so they need no server authority); starting a new session auto-abandons any lingering open one.
 - **M1:** Streak days are UTC dates — simple and consistent; per-user timezones revisited at M7 if it stings.
 - **M1:** Client mirrors economy/streak rules in `src/lib/economy.ts` for optimistic UI + tests; SQL remains the authority.
+- **M2:** Café is fully procedural (no GLB downloads): four instanced primitive pools (box/cylinder/cone/blob) with per-instance color render the whole room in a handful of draw calls, keep the 3D chunk tiny, and keep every asset original. Pivot to CC0 kits only if a later room needs silhouettes primitives can't give.
+- **M2:** Room layout is pure data (`cafe-geometry.ts` + `SEATS` in `palette.ts`) — M3's server assigns players to the same stable seat ids.
+- **M2:** Avatars are procedural beans with code-driven breath/typing bob — no skeletal animation system, per the brief; disabled under `prefers-reduced-motion`.
+- **M2:** Nameplates are drei `<Html>` DOM chips (crisp text, reuses design tokens) — fine at ≤20 players per room.
+- **M2:** Room routes live outside the `(app)` chrome (full-bleed canvas); 3D bundle loads via `next/dynamic` `ssr:false` only on `/room/*`.

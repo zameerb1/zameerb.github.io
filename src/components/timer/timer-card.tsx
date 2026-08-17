@@ -7,37 +7,16 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DURATION_PRESETS_MINUTES } from "@/lib/economy";
 import { useTimerStore } from "@/lib/timer/store";
+import { useTimerLifecycle } from "@/lib/timer/use-timer-lifecycle";
 import { formatClock, formatDuration } from "@/lib/time";
 import { cn } from "@/lib/utils";
 
 export function TimerCard() {
   const store = useTimerStore();
   const router = useRouter();
-  const [, setNow] = useState(0);
   const prevPhase = useRef(store.phase);
 
-  // Drive the clock display + auto-completion at 4Hz.
-  useEffect(() => {
-    void store.hydrate();
-    const interval = setInterval(() => {
-      useTimerStore.getState().tick();
-      setNow(Date.now());
-    }, 250);
-
-    const rehydrate = () => {
-      if (document.visibilityState === "visible") {
-        void useTimerStore.getState().hydrate();
-      }
-    };
-    document.addEventListener("visibilitychange", rehydrate);
-    window.addEventListener("online", rehydrate);
-    return () => {
-      clearInterval(interval);
-      document.removeEventListener("visibilitychange", rehydrate);
-      window.removeEventListener("online", rehydrate);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  useTimerLifecycle();
 
   // When a session pays out, refresh server components (header coins, stats).
   useEffect(() => {

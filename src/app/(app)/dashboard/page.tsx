@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { TimerCard } from "@/components/timer/timer-card";
 import { getCurrentProfile } from "@/lib/data/profile";
@@ -48,16 +49,21 @@ export default async function DashboardPage() {
         <h2 className="font-display text-2xl font-bold">Rooms</h2>
         <p className="mt-1 text-cocoa">Pick a spot and start a session.</p>
         <div className="mt-5 grid gap-5 md:grid-cols-2">
-          <Card className="relative overflow-hidden opacity-80">
-            <h3 className="font-display text-xl font-bold">The Café</h3>
-            <p className="mt-1.5 leading-relaxed text-cocoa">
-              Warm light, low chatter, room for ten. Opening with the next
-              update — for now, your timer runs right here.
+          <Link
+            href="/room/cafe"
+            className="group rounded-(--radius-card) border border-sand/60 bg-night p-6 shadow-cozy transition-all duration-200 ease-(--ease-spring) hover:-translate-y-0.5 hover:shadow-lift"
+          >
+            <h3 className="font-display text-xl font-bold text-linen">
+              The Café
+            </h3>
+            <p className="mt-1.5 leading-relaxed text-linen/65">
+              Warm light, low chatter, room for ten. Your timer follows you to
+              your desk.
             </p>
-            <span className="mt-4 inline-block rounded-full bg-parchment px-3 py-1 text-xs font-bold tracking-wide text-cocoa uppercase">
-              Coming soon
+            <span className="mt-4 inline-block rounded-full bg-honey px-3 py-1 text-xs font-bold tracking-wide text-espresso uppercase transition-colors group-hover:bg-lamplight">
+              Take a seat →
             </span>
-          </Card>
+          </Link>
           <Card className="relative overflow-hidden opacity-60">
             <h3 className="font-display text-xl font-bold">The Library</h3>
             <p className="mt-1.5 leading-relaxed text-cocoa">
