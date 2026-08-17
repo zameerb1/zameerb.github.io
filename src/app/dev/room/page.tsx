@@ -23,5 +23,14 @@ export default function RoomDevPage() {
 function RoomDevInner() {
   const params = useSearchParams();
   const config = parseAvatarConfig(Object.fromEntries(params.entries()));
-  return <RoomShell handle="dev_preview" initialConfig={config} />;
+  const kind = params.get("kind") === "library" ? "library" : "cafe";
+  return (
+    <RoomShell
+      handle="dev_preview"
+      initialConfig={config}
+      kind={kind}
+      roomId={`${kind}:main`}
+      title={kind === "library" ? "The Library" : "The Café"}
+    />
+  );
 }

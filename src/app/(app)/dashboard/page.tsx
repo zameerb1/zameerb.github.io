@@ -64,15 +64,21 @@ export default async function DashboardPage() {
               Take a seat →
             </span>
           </Link>
-          <Card className="relative overflow-hidden opacity-60">
-            <h3 className="font-display text-xl font-bold">The Library</h3>
-            <p className="mt-1.5 leading-relaxed text-cocoa">
-              Tall shelves and lamplit desks for the quietest kind of company.
+          <Link
+            href="/room/library"
+            className="group rounded-(--radius-card) border border-sand/60 bg-[#26332a] p-6 shadow-cozy transition-all duration-200 ease-(--ease-spring) hover:-translate-y-0.5 hover:shadow-lift"
+          >
+            <h3 className="font-display text-xl font-bold text-linen">
+              The Library
+            </h3>
+            <p className="mt-1.5 leading-relaxed text-linen/65">
+              Tall shelves, banker&apos;s lamps, and the quietest kind of
+              company.
             </p>
-            <span className="mt-4 inline-block rounded-full bg-parchment px-3 py-1 text-xs font-bold tracking-wide text-cocoa uppercase">
-              Coming later
+            <span className="mt-4 inline-block rounded-full bg-moss px-3 py-1 text-xs font-bold tracking-wide text-night uppercase transition-colors group-hover:bg-[#88a06e]">
+              Find a desk →
             </span>
-          </Card>
+          </Link>
         </div>
       </section>
     </div>

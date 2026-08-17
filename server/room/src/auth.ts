@@ -80,3 +80,31 @@ export async function verifyToken(
     avatarConfig: parseAvatarConfig(rows[0]?.avatar_config),
   };
 }
+
+/**
+ * Private rooms: knowing the uuid IS the invite, but the room must exist.
+ * Checked through the get_room RPC with the joining user's own token.
+ */
+export async function privateRoomExists(
+  env: AuthEnv,
+  token: string,
+  roomUuid: string,
+): Promise<boolean> {
+  if (token.startsWith("dev:")) {
+    return env.DEV_ALLOW_ANON === "true";
+  }
+  if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) return false;
+
+  const res = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/get_room`, {
+    method: "POST",
+    headers: {
+      apikey: env.SUPABASE_ANON_KEY,
+      authorization: `Bearer ${token}`,
+      "content-type": "application/json",
+    },
+    body: JSON.stringify({ p_room_id: roomUuid }),
+  });
+  if (!res.ok) return false;
+  const room = (await res.json()) as { id?: string } | null;
+  return room?.id === roomUuid;
+}

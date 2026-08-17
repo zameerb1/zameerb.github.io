@@ -38,6 +38,18 @@ export default async function AppLayout({
               >
                 Shop
               </Link>
+              <Link
+                href="/friends"
+                className="rounded-full px-3 py-1.5 text-cocoa transition-colors hover:bg-parchment hover:text-espresso"
+              >
+                Friends
+              </Link>
+              <Link
+                href="/stats"
+                className="rounded-full px-3 py-1.5 text-cocoa transition-colors hover:bg-parchment hover:text-espresso"
+              >
+                Stats
+              </Link>
             </nav>
           </div>
 

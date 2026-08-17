@@ -1,13 +1,16 @@
 "use client";
 
 import { Canvas } from "@react-three/fiber";
-import { CafeScene } from "./scene/cafe-scene";
+import { RoomScene } from "./scene/room-scene";
+import type { RoomKind } from "./scene/environment";
 import type { AvatarConfig } from "@/lib/room/protocol";
 
-export default function CafeCanvas({
+export default function RoomCanvas({
+  kind,
   handle,
   selfConfig,
 }: {
+  kind: RoomKind;
   handle: string;
   selfConfig?: AvatarConfig;
 }) {
@@ -18,7 +21,7 @@ export default function CafeCanvas({
       camera={{ position: [4.8, 3.5, 7.2], fov: 42 }}
       className="!absolute inset-0"
     >
-      <CafeScene handle={handle} selfConfig={selfConfig} />
+      <RoomScene kind={kind} handle={handle} selfConfig={selfConfig} />
     </Canvas>
   );
 }

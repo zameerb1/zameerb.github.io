@@ -274,3 +274,45 @@ for (const [px, py, pz] of PENDANTS) {
 }
 
 export const CAFE_SPECS = { boxes, cylinders, cones, blobs };
+
+import type { RoomEnvironment } from "./environment";
+
+export const CAFE_ENVIRONMENT: RoomEnvironment = {
+  seats: SEATS,
+  specs: CAFE_SPECS,
+  background: CAFE.dusk,
+  fog: [CAFE.dusk, 16, 30],
+  ambient: { color: "#d9b18c", intensity: 0.65 },
+  hemisphere: { sky: "#ffe6c0", ground: "#7a5230", intensity: 0.45 },
+  directional: {
+    color: CAFE.windowGlow,
+    intensity: 1.0,
+    position: [1.5, 6, -9],
+  },
+  pendants: PENDANTS.map((position) => ({
+    position,
+    bulbColor: CAFE.bulb,
+    lightColor: CAFE.glow,
+    intensity: 2.4,
+  })),
+  windowGlows: [-2.6, 1.4].map((cx) => ({
+    position: [cx, 1.85, -5.185] as [number, number, number],
+    size: [2.2, 1.6] as [number, number],
+    color: CAFE.windowGlow,
+    intensity: 1.5,
+  })),
+  fillLights: [
+    {
+      position: [-0.6, 2.2, -4.6],
+      color: CAFE.windowGlow,
+      intensity: 1.6,
+      distance: 7,
+    },
+    {
+      position: [0, 1.8, 3.2],
+      color: "#ffcf96",
+      intensity: 0.7,
+      distance: 8,
+    },
+  ],
+};

@@ -13,12 +13,10 @@ import {
   type RoomStatus,
 } from "@/lib/room/store";
 import { createClient } from "@/lib/supabase/client";
-
-/** The public café room until private rooms arrive in M6. */
-const CAFE_ROOM_ID = "cafe:main";
+import type { RoomKind } from "./scene/environment";
 
 // The 3D bundle only loads on room routes, and only in the browser.
-const CafeCanvas = dynamic(() => import("./cafe-canvas"), {
+const RoomCanvas = dynamic(() => import("./room-canvas"), {
   ssr: false,
   loading: () => (
     <div className="absolute inset-0 flex items-center justify-center">
@@ -30,18 +28,28 @@ const CafeCanvas = dynamic(() => import("./cafe-canvas"), {
 export function RoomShell({
   handle,
   initialConfig = {},
+  roomId = "cafe:main",
+  kind = "cafe",
+  title = "The Café",
+  showInvite = false,
 }: {
   handle: string;
   initialConfig?: AvatarConfig;
+  /** Realtime room id (Durable Object name). */
+  roomId?: string;
+  kind?: RoomKind;
+  title?: string;
+  /** Show a copy-invite-link button (private rooms). */
+  showInvite?: boolean;
 }) {
   const status = useRoomStore((s) => s.status);
   const occupantCount = useRoomStore((s) => s.occupants.length);
   const [selfConfig, setSelfConfig] = useState<AvatarConfig>(initialConfig);
 
   useEffect(() => {
-    useRoomStore.getState().connect(CAFE_ROOM_ID);
+    useRoomStore.getState().connect(roomId);
     return () => useRoomStore.getState().disconnect();
-  }, []);
+  }, [roomId]);
 
   // Coming back to this tab? Re-read our look — a purchase may have
   // happened in the shop tab meanwhile — and tell the room.
@@ -73,21 +81,22 @@ export function RoomShell({
 
   return (
     <div className="fixed inset-0 overflow-hidden bg-night">
-      <CafeCanvas handle={handle} selfConfig={selfConfig} />
+      <RoomCanvas kind={kind} handle={handle} selfConfig={selfConfig} />
 
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between p-4">
         <Link
           href="/dashboard"
           className="pointer-events-auto rounded-full border border-night-line bg-night/85 px-4 py-2 text-sm font-semibold text-linen/85 backdrop-blur-sm transition-colors hover:text-linen"
         >
-          ← Leave the café
+          ← Leave
         </Link>
         <div className="pointer-events-auto flex items-center gap-2">
           <MiniModeButton />
           <SoundPanel />
           <PresenceChip status={status} count={occupantCount} />
+          {showInvite ? <InviteButton /> : null}
           <span className="rounded-full border border-night-line bg-night/85 px-4 py-2 text-sm font-semibold text-linen/85 backdrop-blur-sm">
-            The Café
+            {title}
           </span>
         </div>
       </div>
@@ -99,8 +108,8 @@ export function RoomShell({
               Every seat is taken
             </p>
             <p className="mt-1.5 text-sm text-linen/65">
-              The café holds ten. Try again in a little while — sessions end all
-              the time.
+              This room holds ten. Try again in a little while — sessions end
+              all the time.
             </p>
           </div>
         </div>
@@ -142,5 +151,23 @@ function PresenceChip({
       />
       {label}
     </span>
+  );
+}
+
+function InviteButton() {
+  const [copied, setCopied] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        void navigator.clipboard.writeText(window.location.href).then(() => {
+          setCopied(true);
+          setTimeout(() => setCopied(false), 2000);
+        });
+      }}
+      className="cursor-pointer rounded-full border border-honey/60 bg-night/85 px-4 py-2 text-sm font-semibold text-honey backdrop-blur-sm transition-colors hover:bg-night"
+    >
+      {copied ? "Link copied!" : "Copy invite link"}
+    </button>
   );
 }

@@ -48,6 +48,22 @@ export type TaskRow = {
   created_at: string;
 };
 
+export type RoomRow = {
+  id: string;
+  kind: "cafe" | "library";
+  visibility: "public" | "private";
+  owner_id: string;
+  capacity: number;
+  created_at: string;
+};
+
+export type FriendshipRow = {
+  user_id: string;
+  friend_id: string;
+  status: "pending" | "accepted";
+  created_at: string;
+};
+
 export type CosmeticRow = {
   id: string;
   slot: "hat" | "hair" | "top" | "desk";
@@ -92,6 +108,18 @@ export type Database = {
         Update: never;
         Relationships: [];
       };
+      rooms: {
+        Row: RoomRow;
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      friendships: {
+        Row: FriendshipRow;
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       unlocks: {
         Row: UnlockRow;
         Insert: never;
@@ -124,6 +152,30 @@ export type Database = {
       purchase_cosmetic: {
         Args: { p_cosmetic_id: string };
         Returns: ProfileRow;
+      };
+      request_friend: {
+        Args: { p_handle: string };
+        Returns: string;
+      };
+      respond_friend: {
+        Args: { p_user_id: string; p_accept: boolean };
+        Returns: undefined;
+      };
+      remove_friend: {
+        Args: { p_other: string };
+        Returns: undefined;
+      };
+      friends_overview: {
+        Args: Record<string, never>;
+        Returns: Json;
+      };
+      create_private_room: {
+        Args: { p_kind: string };
+        Returns: RoomRow;
+      };
+      get_room: {
+        Args: { p_room_id: string };
+        Returns: RoomRow | null;
       };
     };
     Enums: Record<string, never>;

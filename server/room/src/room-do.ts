@@ -8,7 +8,7 @@ import {
   type ServerMessage,
   type WireSession,
 } from "../../../src/lib/room/protocol";
-import { verifyToken, type AuthEnv } from "./auth";
+import { privateRoomExists, verifyToken, type AuthEnv } from "./auth";
 
 export type Env = AuthEnv & {
   ROOM: DurableObjectNamespace;
@@ -40,9 +40,23 @@ export class RoomDO extends DurableObject<Env> {
     }
 
     const url = new URL(request.url);
-    const user = await verifyToken(this.env, url.searchParams.get("token"));
+    const token = url.searchParams.get("token");
+    const user = await verifyToken(this.env, token);
     if (!user) {
       return new Response("unauthorized", { status: 401 });
+    }
+
+    // Private rooms must exist in the database before anyone may sit down.
+    const roomId = url.pathname.match(/^\/rooms\/([^/]+)\/ws$/)?.[1] ?? "";
+    if (roomId.startsWith("private:")) {
+      const exists = await privateRoomExists(
+        this.env,
+        token!,
+        roomId.slice("private:".length),
+      );
+      if (!exists) {
+        return new Response("no such room", { status: 404 });
+      }
     }
 
     // One presence per player: a second tab replaces the first.

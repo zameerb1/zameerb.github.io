@@ -35,3 +35,8 @@ One line per non-obvious choice, newest last. (M numbers = milestones.)
 - **M5:** Cosmetics are procedural mesh variants keyed by slug (no assets); the shop previews them as a 2D SVG bean — cheaper than a 3D viewport and cuter.
 - **M5:** Cross-tab look updates: the room tab refetches `avatar_config` on visibilitychange and rebroadcasts it over the wire; relayed looks are cosmetic-trust like timers (DB remains authoritative).
 - **M5:** Catalog is seeded in the migration and mirrored in `cosmetics-catalog.ts` for the dev harness; prices at purchase always come from the DB.
+- **M6:** Friendships are one row per pair (`user→friend, status`); asking someone who already asked you auto-accepts; every mutation is a definer RPC so the edge cases live in one place.
+- **M6:** A private room's unguessable uuid IS the invite — no table SELECT on private rooms, only `get_room(id)`; one private room per owner per kind, reused on re-create.
+- **M6:** Friends' "online" = has an open session ("focusing now"), read in `friends_overview()` — no global presence infrastructure needed.
+- **M6:** Scenes are now environment-agnostic: a room = `RoomEnvironment` data (geometry pools + seats + lighting). The library shipped as pure data with zero new scene code.
+- **M6:** Stats use one moss sequential ramp (lightness-monotonic, validated) with hover tooltips and a session table as the low-contrast relief; no legend on single-series charts per the dataviz method.
