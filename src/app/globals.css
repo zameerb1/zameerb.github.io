@@ -1,0 +1,97 @@
+@import "tailwindcss";
+
+/*
+ * Deepwell design tokens — "lamplight at dusk".
+ * Warm linen daylight chrome, espresso ink, honey-amber lamplight accent,
+ * moss for progress, clay reserved for destructive actions only.
+ */
+@theme {
+  --color-*: initial;
+
+  --color-linen: #faf3e9;
+  --color-parchment: #f2e6d2;
+  --color-sand: #e7d7bd;
+  --color-espresso: #2f2219;
+  --color-cocoa: #6b5544;
+  --color-cocoa-mild: #8a715c;
+
+  --color-honey: #e9a23b;
+  --color-honey-deep: #a86c10;
+  --color-lamplight: #ffd9a0;
+
+  --color-moss: #6f8a58;
+  --color-moss-deep: #4c6339;
+
+  --color-clay: #b64c31;
+
+  --color-night: #211913;
+  --color-night-soft: #322619;
+  --color-night-line: #46372a;
+
+  --color-white: #ffffff;
+  --color-transparent: transparent;
+
+  --radius-card: 1.25rem;
+  --radius-plate: 2rem;
+
+  --shadow-cozy:
+    0 1px 2px rgb(47 34 25 / 0.05), 0 10px 30px -12px rgb(47 34 25 / 0.25);
+  --shadow-lift:
+    0 2px 6px rgb(47 34 25 / 0.08), 0 18px 44px -16px rgb(47 34 25 / 0.32);
+  --shadow-glow: 0 0 0 4px rgb(233 162 59 / 0.18);
+
+  --ease-spring: cubic-bezier(0.34, 1.3, 0.5, 1);
+}
+
+@theme inline {
+  --font-sans: var(--font-karla), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-baloo), var(--font-karla), ui-rounded, sans-serif;
+  --font-mono: var(--font-spline-mono), ui-monospace, monospace;
+}
+
+body {
+  background: var(--color-linen);
+  color: var(--color-espresso);
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: var(--color-honey);
+  color: var(--color-espresso);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-honey);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@utility animate-steam {
+  animation: steam 3.2s ease-in-out infinite;
+}
+
+@keyframes steam {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  40% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
